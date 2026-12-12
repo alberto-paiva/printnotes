@@ -1,6 +1,6 @@
 import 'dart:collection';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import './configs.dart';
 import 'package:scroll_to_index/scroll_to_index.dart';
 

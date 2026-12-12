@@ -3,7 +3,7 @@
 // https://github.com/asjqkkkk/markdown_widget/blob/master/example/lib/widget/code_wrapper.dart
 //
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 
 class CodeWrapperWidget extends StatefulWidget {

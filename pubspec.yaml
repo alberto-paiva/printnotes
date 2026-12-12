@@ -2,7 +2,7 @@ name: printnotes
 description: "A Markdown Notes app made with Flutter"
 publish_to: 'none'
 
-version: 0.10.8+17
+version: 0.0.1+1
 
 environment:
   sdk: '>=3.3.4 <4.0.0'
@@ -12,26 +12,26 @@ dependencies:
   flutter:
     sdk: flutter
   
-  provider: ^6.1.2
+  provider: ^6.1.6
 
-  path: ^1.9.0
-  path_provider: ^2.1.3
-  file_picker: ^11.0.2
+  path: ^1.9.1
+  path_provider: ^2.1.6
+  file_picker: ^13.6.1
   
   listen_sharing_intent: ^1.9.2
-  window_manager: ^0.5.0
-  share_plus: ^12.0.0
-  shared_preferences: ^2.2.3
-  permission_handler: ^12.0.0+1
+  window_manager: ^0.7.2
+  share_plus: ^13.3.1
+  shared_preferences: ^2.5.6
+  permission_handler: ^13.1.1
   
-  url_launcher: ^6.3.0
-  http: ^1.2.2
-  intl: ^0.20.2
+  url_launcher: ^6.3.3
+  http: ^1.7.0
+  intl: ^0.20.3
   
-  markdown: ^7.2.2
-  flutter_math_fork: ^0.7.2
-  flutter_widget_from_html_core: ^0.17.0
-  html: ^0.15.4
+  markdown: ^7.4.0
+  flutter_math_fork: ^0.7.4
+  flutter_widget_from_html_core: ^0.18.0
+  html: ^0.15.8
   flutter_highlight: ^0.7.0
   highlight: ^0.7.0
   cosmic_frontmatter: ^1.0.3
@@ -41,29 +41,31 @@ dependencies:
   
   keyboard_attachable:
     git:
-      url: https://github.com/RoBoT095/keyboard_attachable
+      url: https://github.com/alberto-paiva/keyboard_attachable
       ref: master
   
-  introduction_screen: ^4.0.0
-  flutter_staggered_grid_view: ^0.7.0
+  introduction_screen: ^5.0.1
+  flutter_staggered_grid_view: ^0.8.0-dev.3
   animated_tree_view: ^2.3.0
-  syncfusion_flutter_pdfviewer: ^33.2.13
+  syncfusion_flutter_pdfviewer: ^35.2.17
 
   sketch_flow:
     git:
-      url: https://github.com/RoBoT095/sketch_flow
+      url: https://github.com/alberto-paiva/sketch_flow
       ref: '82b4b10'
 
-  flutter_speed_dial: ^7.0.0
+  flutter_speed_dial: ^8.0.0
   animated_snack_bar: ^0.4.0
   font_awesome_flutter: ^11.0.0
-  dynamic_color: 1.8.1
+  dynamic_color: ^2.1.0
 
+  material_ui: any
+  cupertino_ui: any
 dev_dependencies:
   flutter_test:
     sdk: flutter
   flutter_lints: ^6.0.0
-  dart_pubspec_licenses: ^3.0.14
+  dart_pubspec_licenses: ^3.2.0
 
 flutter_icons:
   image_path: 'assets/app_icon.png'

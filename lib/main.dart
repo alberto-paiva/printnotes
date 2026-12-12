@@ -1,31 +1,37 @@
 import 'dart:io';
 
 import 'package:dynamic_color/dynamic_color.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:path_provider/path_provider.dart';
+import 'package:permission_handler/permission_handler.dart';
+import 'package:printnotes/providers/customization_provider.dart';
+import 'package:printnotes/providers/editor_config_provider.dart';
+import 'package:printnotes/providers/navigation_provider.dart';
+import 'package:printnotes/providers/selecting_provider.dart';
+import 'package:printnotes/providers/settings_provider.dart';
+import 'package:printnotes/providers/theme_provider.dart';
+import 'package:printnotes/ui/screens/home/main_screen.dart';
+import 'package:printnotes/utils/configs/data_path.dart';
+import 'package:printnotes/utils/configs/user_intro.dart';
+import 'package:printnotes/utils/configs/user_preference.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:permission_handler/permission_handler.dart';
 import 'package:window_manager/window_manager.dart';
 
-import 'package:printnotes/providers/theme_provider.dart';
-import 'package:printnotes/providers/settings_provider.dart';
-import 'package:printnotes/providers/navigation_provider.dart';
-import 'package:printnotes/providers/editor_config_provider.dart';
-import 'package:printnotes/providers/selecting_provider.dart';
-import 'package:printnotes/providers/customization_provider.dart';
-
-import 'package:printnotes/utils/configs/data_path.dart';
-import 'package:printnotes/utils/configs/user_preference.dart';
-import 'package:printnotes/utils/configs/user_intro.dart';
-import 'package:printnotes/ui/screens/home/main_screen.dart';
+final GlobalKey<NavigatorState> navigatorKey = GlobalKey<NavigatorState>();
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
-  if (Platform.isLinux || Platform.isWindows) {
-    windowManager.ensureInitialized();
+
+  if (Platform.isIOS || Platform.isMacOS) {
+    throw Exception('Platform not supported: ${Platform.operatingSystem}');
   }
+
+  if (Platform.isLinux || Platform.isWindows) {
+    setupWindow();
+  }
+
   runApp(
     MultiProvider(
       providers: [
@@ -42,6 +48,67 @@ void main() {
       child: const App(),
     ),
   );
+}
+
+Future<void> setupWindow() async {
+  final window = WindowManager.instance.getCurrent()!;
+
+  window.title = 'Anota App';
+  window.setSize(const Size(1000, 700).toNative(), false);
+  window.minimumSize = const Size(640, 480).toNative();
+
+  window.center();
+  window.show();
+
+  WindowManager.instance.addListener((event) {
+    switch (event) {
+      case WindowFocusedEvent():
+        debugPrint('window ${event.windowId} focused');
+
+      case WindowResizedEvent():
+        debugPrint(
+          'window ${event.windowId} is now ${event.newSize.toSize()}',
+        );
+
+      default:
+        break;
+    }
+  });
+
+  window.addListener((event) async {
+    if (event is WindowCloseRequestedEvent) {
+      if (!await confirmClose()) {
+        event.request.cancel();
+      }
+    }
+  });
+}
+
+Future<bool> confirmClose() async {
+  final context = navigatorKey.currentContext;
+
+  if (context == null) return false;
+
+  final result = await showDialog<bool>(
+    context: context,
+    barrierDismissible: false,
+    builder: (context) => AlertDialog(
+      title: const Text('Close application?'),
+      content: const Text('Are you sure you want to close this window?'),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(context, false),
+          child: const Text('Cancel'),
+        ),
+        FilledButton(
+          onPressed: () => Navigator.pop(context, true),
+          child: const Text('Close'),
+        ),
+      ],
+    ),
+  );
+
+  return result ?? false;
 }
 
 class App extends StatefulWidget {
@@ -85,8 +152,9 @@ class _AppState extends State<App> {
   Future<void> _setTitleBarVisibility() async {
     final isTitleBarHidden = UserAdvancedPref.getTitleBarVisibility();
     if (Platform.isLinux || Platform.isWindows) {
-      await windowManager.setTitleBarStyle(
-          isTitleBarHidden ? TitleBarStyle.hidden : TitleBarStyle.normal);
+      final window = WindowManager.instance.getCurrent()!;
+
+      window.titleBarStyle = isTitleBarHidden ? TitleBarStyle.hidden : TitleBarStyle.normal;
     }
   }
 
@@ -94,9 +162,7 @@ class _AppState extends State<App> {
     final isBottomBarVisible = UserAdvancedPref.getBottomBarPersistence();
     if (Platform.isAndroid) {
       SystemChrome.setEnabledSystemUIMode(
-          isBottomBarVisible
-              ? SystemUiMode.manual
-              : SystemUiMode.immersiveSticky,
+          isBottomBarVisible ? SystemUiMode.manual : SystemUiMode.immersiveSticky,
           overlays: [SystemUiOverlay.top, SystemUiOverlay.bottom]);
     }
   }
@@ -107,9 +173,7 @@ class _AppState extends State<App> {
     final bool isNewUser = UserFirstTime.getShowIntro;
 
     if (mainDir != null) {
-      if (Platform.isAndroid &&
-          isNewUser != true &&
-          mainDir != defaultDir.path) {
+      if (Platform.isAndroid && isNewUser != true && mainDir != defaultDir.path) {
         final status = await Permission.manageExternalStorage.request();
         if (!status.isGranted) {
           throw "Please allow storage permission to access files";
@@ -144,23 +208,24 @@ class _AppState extends State<App> {
     return Consumer<ThemeProvider>(
       builder: (context, themeProvider, child) {
         return DynamicColorBuilder(
-          builder: (lightDynamic, darkDynamic) => MaterialApp(
-            debugShowCheckedModeBanner: false,
-            theme: ThemeData(
-                colorScheme: themeProvider.useDynamicColor
-                    ? (themeProvider.getThemeData(context).brightness ==
-                            Brightness.light
-                        ? lightDynamic
-                        : darkDynamic?.copyWith(
-                            surface:
-                                Provider.of<ThemeProvider>(context).pureBlack
-                                    ? Colors.black
-                                    : null))
-                    : themeProvider.getThemeData(context)),
-            themeMode: themeProvider.themeMode,
-            title: 'Print(Notes)',
-            home: const MainPage(),
-          ),
+          builder: (lightDynamic, darkDynamic) {
+            return MaterialApp(
+              navigatorKey: navigatorKey,
+              title: 'Print(Notes)',
+              theme: ThemeData(
+                  colorScheme: themeProvider.useDynamicColor
+                      ? (themeProvider.getThemeData(context).brightness == Brightness.light
+                          ? lightDynamic
+                          : darkDynamic?.copyWith(
+                              surface: Provider.of<ThemeProvider>(context).pureBlack
+                                  ? Colors.black
+                                  : null))
+                      : themeProvider.getThemeData(context)),
+              themeMode: themeProvider.themeMode,
+              home: const MainPage(),
+              debugShowCheckedModeBanner: false,
+            );
+          },
         );
       },
     );

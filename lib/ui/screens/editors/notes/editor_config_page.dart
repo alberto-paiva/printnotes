@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:printnotes/constants/toolbar_items_list.dart';
 import 'package:printnotes/utils/config_file/toolbar_config_handler.dart';
 import 'package:provider/provider.dart';

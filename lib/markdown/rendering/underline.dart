@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '../markdown_widget/markdown_widget.dart';
 import 'package:markdown/markdown.dart' as m;
 

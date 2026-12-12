@@ -1,16 +1,13 @@
 import 'dart:io';
 
-import 'package:flutter/material.dart';
 import 'package:file_picker/file_picker.dart';
-
+import 'package:material_ui/material_ui.dart';
 import 'package:printnotes/constants/constants.dart';
-
-import 'package:printnotes/utils/handlers/file_extensions.dart';
-
-import 'package:printnotes/ui/screens/viewers/image_viewer.dart';
 import 'package:printnotes/ui/screens/editors/notes/note_editor.dart';
-import 'package:printnotes/ui/screens/viewers/pdf_viewer.dart';
 import 'package:printnotes/ui/screens/editors/sketch_pad/sketch_pad.dart';
+import 'package:printnotes/ui/screens/viewers/image_viewer.dart';
+import 'package:printnotes/ui/screens/viewers/pdf_viewer.dart';
+import 'package:printnotes/utils/handlers/file_extensions.dart';
 
 class NavigationProvider with ChangeNotifier {
   final List<String> _routeHistory = [];
@@ -74,23 +71,20 @@ class NavigationProvider with ChangeNotifier {
           );
         }
       } else {
-        debugPrint(
-            'NavigationProvider routeItemToPage: Item doesn\'t exist or isn\'t a File');
+        debugPrint('NavigationProvider routeItemToPage: Item doesn\'t exist or isn\'t a File');
       }
     });
   }
 
   void _openPage(BuildContext context, Uri uri, Widget Function() page) async {
     addToRouteHistory(uri.path);
-    await Navigator.push(
-            context, MaterialPageRoute(builder: (context) => page()))
+    await Navigator.push(context, MaterialPageRoute(builder: (context) => page()))
         .then((_) => navigateBack());
   }
 
-  // Open files outside selected app directory
+// Open files outside selected app directory
   Future<void> openExternalFile(BuildContext context) async {
-    FilePickerResult? selectedFile = await FilePicker.pickFiles(
-      allowMultiple: false,
+    final selectedFile = await FilePicker.pickFile(
       type: FileType.custom,
       allowedExtensions: [
         ...allowedImageExtensions,
@@ -98,8 +92,13 @@ class NavigationProvider with ChangeNotifier {
         ...allowedNoteExtensions,
       ],
     );
+
     if (selectedFile != null && context.mounted) {
-      File item = File(selectedFile.files.single.path!);
+      final path = selectedFile.path;
+
+      if (path == null) return;
+
+      final item = File(path);
       routeItemToPage(context, item.uri);
     }
   }

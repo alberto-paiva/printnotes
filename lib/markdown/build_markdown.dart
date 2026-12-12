@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:printnotes/markdown/rendering/strikethrough.dart';
 import 'package:printnotes/markdown/rendering/subscript.dart';
 import 'package:printnotes/markdown/rendering/superscript.dart';

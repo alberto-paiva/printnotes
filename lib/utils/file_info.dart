@@ -2,7 +2,7 @@ import 'dart:io';
 import 'dart:math';
 import 'package:intl/intl.dart';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 String getCharacterCount(Uri fileUri) {
   File file = File.fromUri(fileUri);

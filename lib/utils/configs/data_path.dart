@@ -1,20 +1,18 @@
-import 'dart:io';
 import 'dart:convert';
+import 'dart:io';
 
-import 'package:printnotes/main.dart';
-import 'package:path_provider/path_provider.dart';
-import 'package:path/path.dart' as path;
 import 'package:file_picker/file_picker.dart';
+import 'package:path/path.dart' as path;
+import 'package:path_provider/path_provider.dart';
 import 'package:permission_handler/permission_handler.dart';
-
 import 'package:printnotes/constants/constants.dart';
+import 'package:printnotes/main.dart';
 import 'package:printnotes/utils/storage_system.dart';
 
 class DataPath {
   static String? _selectedDirectory;
   static const String _prefKey = 'selected_directory';
-  static String get hiddenFolderPath =>
-      path.join(_selectedDirectory!, '.printnotes');
+  static String get hiddenFolderPath => path.join(_selectedDirectory!, '.printnotes');
 
   static Future<String?> pickDirectory() async {
     if (Platform.isIOS) {
@@ -68,11 +66,9 @@ class DataPath {
     list.removeWhere((e) => e['path'] == path);
 
     // Add entry to the top of the list
-    list.insert(
-        0, {'path': path, 'openedAt': DateTime.now().millisecondsSinceEpoch});
+    list.insert(0, {'path': path, 'openedAt': DateTime.now().millisecondsSinceEpoch});
 
-    App.localStorage
-        .setStringList('recentFilesList', list.map(jsonEncode).toList());
+    App.localStorage.setStringList('recentFilesList', list.map(jsonEncode).toList());
   }
 
   static List<String> loadRecentFiles(Duration within) {
@@ -102,11 +98,9 @@ class DataPath {
 
   // Hidden app config file called .main_config.json
 
-  static File get mainConfigFile =>
-      File(path.join(hiddenFolderPath, 'main_config.json'));
+  static File get mainConfigFile => File(path.join(hiddenFolderPath, 'main_config.json'));
 
-  static File get toolbarConfigFile =>
-      File(path.join(hiddenFolderPath, 'toolbar_config.json'));
+  static File get toolbarConfigFile => File(path.join(hiddenFolderPath, 'toolbar_config.json'));
 
   // Create and load contents of a config file
   static Map<String, dynamic> loadJsonConfigFile(File file) {
@@ -120,8 +114,7 @@ class DataPath {
   }
 
   // Write to config file
-  static void saveJsonConfigFile(
-      File file, Map<String, dynamic> configData) async {
+  static void saveJsonConfigFile(File file, Map<String, dynamic> configData) async {
     final fileString = const JsonEncoder.withIndent('  ').convert(configData);
     file.writeAsStringSync(fileString);
   }
@@ -134,25 +127,30 @@ class DataPath {
   // Create a folder to store all the users upload images to use as a background
 
   // Path to folder with all the images
-  static String get bgImagesFolderPath =>
-      path.join(hiddenFolderPath, 'background_images');
+  static String get bgImagesFolderPath => path.join(hiddenFolderPath, 'background_images');
 
   static Future<String?> uploadBgImage() async {
-    if (!await Directory(bgImagesFolderPath).exists()) {
-      await Directory(bgImagesFolderPath).create(recursive: true);
+    final directory = Directory(bgImagesFolderPath);
+
+    if (!await directory.exists()) {
+      await directory.create(recursive: true);
     }
 
-    final pickedImage = await FilePicker.pickFiles(
-        type: FileType.image, allowMultiple: false, withData: true);
-    if (pickedImage != null) {
-      final data = pickedImage.files.single.bytes!;
-      final file = await File(
-              path.join(bgImagesFolderPath, pickedImage.files.single.name))
-          .writeAsBytes(
-              data.buffer.asUint8List(data.offsetInBytes, data.lengthInBytes));
-      return file.path;
-    }
-    return null;
+    final pickedFile = await FilePicker.pickFile(
+      type: FileType.image,
+    );
+
+    if (pickedFile == null) return null;
+
+    final data = await pickedFile.readAsBytes();
+
+    final file = File(
+      path.join(bgImagesFolderPath, pickedFile.name),
+    );
+
+    await file.writeAsBytes(data);
+
+    return file.path;
   }
 
   static Future<List<String>> getBgImages() async {
@@ -160,8 +158,7 @@ class DataPath {
     if (!await Directory(bgImagesFolderPath).exists()) {
       await Directory(bgImagesFolderPath).create(recursive: true);
     }
-    final imagesDir =
-        await StorageSystem.listFolderContents(Uri.parse(bgImagesFolderPath));
+    final imagesDir = await StorageSystem.listFolderContents(Uri.parse(bgImagesFolderPath));
     for (FileSystemEntity item in imagesDir) {
       if (allowedImageExtensions.any((ext) => item.path.endsWith(ext))) {
         imgList.add(item.path);
